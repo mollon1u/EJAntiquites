@@ -1,0 +1,48 @@
+ansible --version
+
+ansible all -i inventaire.ini, -c protCpmm_ansible.netcommon.network_cli -u my_vyos_user -k -m ansibleModule_vyos.vyos.vyos_facts -e ansible_network_os=vyos.vyos.vyos
+
+ansible-playbook -i inventaire.ini, -u ansible -k -e ansible_network_os=vyos.vyos.vyos first_playbook.yml
+
+ansible-inventory -i test.yml --list
+
+ansible-vault encrypt_string --vault-id my_user@~/my-ansible-vault-pw-file 'VyOS_SSH_password' --name 'ansible_password'
+ansible-vault encrypt_string --vault-id my_user@prompt 'VyOS_SSH_password' --name 'ansible_password'
+
+ansible-playbook -i inventory --vault-id my_user@~/my-ansible-vault-pw-file first_playbook.yml
+ansible-playbook -i inventory --vault-id my_user@prompt first_playbook.yml
+
+
+---
+
+- name: Network Getting Started First Playbook
+  connection: ansible.netcommon.network_cli
+  gather_facts: false
+  hosts: all
+  tasks:
+
+    - name: Get config for VyOS devices
+      vyos.vyos.vyos_facts:
+        gather_subset: all
+
+    - name: Display the config
+      debug:
+        msg: "The hostname is {{ ansible_net_hostname }} and the OS is {{ ansible_net_version }}"
+
+    - name: Update the hostname
+      vyos.vyos.vyos_config:
+        backup: yes
+        lines:
+          - set system host-name vyos-changed
+
+    - name: Get changed config for VyOS devices
+      vyos.vyos.vyos_facts:
+        gather_subset: all
+
+    - name: Display the changed config
+      debug:
+        msg: "The new hostname is {{ ansible_net_hostname }} and the OS is {{ ansible_net_version }}"
+
+
+
+
